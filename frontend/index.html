@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="description" content="Modern money tracking application for managing finances across multiple bank accounts">
+    <title>💰 Money Tracker Pro - Manage Your Finances Intelligently</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <div class="container" id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 class="title">💰 Money Tracker Pro</h1>
+                    <p class="subtitle">Smart Financial Management</p>
+                </div>
+                <div class="header-right">
+                    <button id="theme-toggle" class="theme-toggle" title="Toggle dark mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button id="settings-btn" class="settings-btn" title="Settings">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+            <button class="nav-btn" data-tab="transactions">Transactions</button>
+            <button class="nav-btn" data-tab="add-entry">Add Entry</button>
+            <button class="nav-btn" data-tab="monthly-report">Monthly Report</button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <section id="dashboard" class="tab-content active">
+            <div class="dashboard-grid">
+                <!-- SBI Account Card -->
+                <div class="account-card sbi-card">
+                    <div class="account-header">
+                        <h2>🏦 SBI Account</h2>
+                        <span class="account-icon">₹</span>
+                    </div>
+                    <div class="account-details">
+                        <div class="balance-section">
+                            <p class="label">Total Balance</p>
+                            <h3 class="balance" id="sbi-balance">₹ 0.00</h3>
+                        </div>
+                        <div class="stats-row">
+                            <div class="stat">
+                                <p class="stat-label">Income</p>
+                                <p class="stat-value income" id="sbi-income">+ ₹ 0.00</p>
+                            </div>
+                            <div class="stat">
+                                <p class="stat-label">Expenses</p>
+                                <p class="stat-value expense" id="sbi-expense">- ₹ 0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ICICI Account Card -->
+                <div class="account-card icici-card">
+                    <div class="account-header">
+                        <h2>🏦 ICICI Account</h2>
+                        <span class="account-icon">₹</span>
+                    </div>
+                    <div class="account-details">
+                        <div class="balance-section">
+                            <p class="label">Total Balance</p>
+                            <h3 class="balance" id="icici-balance">₹ 0.00</h3>
+                        </div>
+                        <div class="stats-row">
+                            <div class="stat">
+                                <p class="stat-label">Income</p>
+                                <p class="stat-value income" id="icici-income">+ ₹ 0.00</p>
+                            </div>
+                            <div class="stat">
+                                <p class="stat-label">Expenses</p>
+                                <p class="stat-value expense" id="icici-expense">- ₹ 0.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overall Summary Card -->
+                <div class="account-card summary-card">
+                    <div class="account-header">
+                        <h2>📊 Overall Summary</h2>
+                        <span class="account-icon">📈</span>
+                    </div>
+                    <div class="account-details">
+                        <div class="balance-section">
+                            <p class="label">Total Net Balance</p>
+                            <h3 class="balance" id="total-balance">₹ 0.00</h3>
+                        </div>
+                        <div class="stats-row">
+                            <div class="stat">
+                                <p class="stat-label">Total Income</p>
+                                <p class="stat-value income" id="total-income">+ ₹ 0.00</p>
+                            </div>
+                            <div class="stat">
+                                <p class="stat-label">Total Expenses</p>
+                                <p class="stat-value expense" id="total-expense">- ₹ 0.00</p>
+                            </div>
+                        </div>
+
+                        <!-- Expense Pie Chart (Dashboard) -->
+                        <div class="summary-chart-wrapper">
+                            <canvas id="expense-pie-dashboard" width="200" height="200"></canvas>
+                            <p style="font-size:0.85rem; color:var(--text-light); text-align:center; margin-top:8px;">Expenses by Category</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget Overview -->
+            <div class="budget-section">
+                <div class="section-header">
+                    <h2>🎯 Budget Tracking</h2>
+                    <button id="add-budget-btn" class="btn btn-small">+ Add Budget</button>
+                </div>
+                <div class="budget-grid" id="budget-list">
+                    <!-- Budgets will be populated here -->
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="quick-stats">
+                <div class="stat-box">
+                    <p class="stat-box-label">Transactions This Month</p>
+                    <h4 id="monthly-transactions">0</h4>
+                </div>
+                <div class="stat-box">
+                    <p class="stat-box-label">Average Daily Expense</p>
+                    <h4 id="daily-avg-expense">₹ 0.00</h4>
+                </div>
+                <div class="stat-box">
+                    <p class="stat-box-label">Highest Transaction</p>
+                    <h4 id="highest-transaction">₹ 0.00</h4>
+                </div>
+            </div>
+
+            <!-- Spending Insights -->
+            <div class="insights-section">
+                <h2>💡 Smart Insights</h2>
+                <div class="insights-grid">
+                    <div class="insight-box">
+                        <div class="insight-icon">📈</div>
+                        <p class="insight-label">Spending Trend</p>
+                        <h3 id="spending-trend" class="insight-value">0%</h3>
+                        <p style="font-size: 0.75rem; color: var(--text-light); margin: 5px 0 0 0;">vs last month</p>
+                    </div>
+                    <div class="insight-box">
+                        <div class="insight-icon">🎯</div>
+                        <p class="insight-label">Top Category</p>
+                        <h3 id="top-category" class="insight-value">-</h3>
+                        <p style="font-size: 0.75rem; color: var(--text-light); margin: 5px 0 0 0;">highest spending</p>
+                    </div>
+                    <div class="insight-box">
+                        <div class="insight-icon">💰</div>
+                        <p class="insight-label">Savings Rate</p>
+                        <h3 id="savings-rate" class="insight-value">0%</h3>
+                        <p style="font-size: 0.75rem; color: var(--text-light); margin: 5px 0 0 0;">of your income</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Net Worth Tracker -->
+            <div class="net-worth-section">
+                <div class="net-worth-header">
+                    <h2>💎 Net Worth Tracker</h2>
+                    <div class="net-worth-value" id="total-net-worth">₹ 0.00</div>
+                </div>
+                <div class="asset-list" id="asset-list">
+                    <!-- Assets will be populated here -->
+                </div>
+                <button onclick="app.openAddAssetModal()" style="margin-top: 12px; width: 100%;" class="btn btn-secondary">+ Add Asset/Liability</button>
+            </div>
+
+            <!-- Savings Goals -->
+            <div class="goals-section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>🎖️ Savings Goals</h2>
+                    <button onclick="app.openGoalModal()" class="btn btn-small">+ New Goal</button>
+                </div>
+                <div class="goals-grid" id="goals-list">
+                    <!-- Goals will be populated here -->
+                </div>
+            </div>
+
+            <!-- Spending Trends -->
+            <div class="trends-section">
+                <div class="trends-header">
+                    <h2>📊 Spending Trends (Last 6 Months)</h2>
+                    <button onclick="app.generateTrendsChart()" class="btn btn-small">Refresh</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="spending-trends-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Budget Recommendations -->
+            <div class="recommendations-section">
+                <h2>💡 Smart Budget Recommendations</h2>
+                <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 16px;">Based on your spending patterns</p>
+                <div id="recommendations-list">
+                    <!-- Recommendations will be populated here -->
+                </div>
+            </div>
+
+            <!-- PDF Report -->
+            <div class="report-section">
+                <h2>📄 Generate Reports</h2>
+                <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 16px;">Export detailed financial reports</p>
+                <div class="report-options">
+                    <div class="report-option" onclick="app.generateMonthlyPDF()">
+                        <div class="report-icon">📅</div>
+                        <div class="report-title">Monthly Report</div>
+                        <div class="report-desc">Current month summary</div>
+                    </div>
+                    <div class="report-option" onclick="app.generateYearlyPDF()">
+                        <div class="report-icon">📈</div>
+                        <div class="report-title">Yearly Report</div>
+                        <div class="report-desc">12-month overview</div>
+                    </div>
+                    <div class="report-option" onclick="app.generateBudgetAnalysisPDF()">
+                        <div class="report-icon">🎯</div>
+                        <div class="report-title">Budget Analysis</div>
+                        <div class="report-desc">Budget vs Actual</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transactions Tab -->
+        <section id="transactions" class="tab-content">
+            <div class="transactions-header">
+                <h2>📋 Transaction History</h2>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="transaction-search" class="search-input" placeholder="Search transactions...">
+                </div>
+                <div class="filter-controls">
+                    <input type="month" id="transaction-filter-month" class="filter-input" title="Filter by month">
+                    <select id="transaction-filter-type" class="filter-input" title="Filter by type">
+                        <option value="all">All Types</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expense</option>
+                    </select>
+                    <select id="transaction-filter-account" class="filter-input" title="Filter by account">
+                        <option value="all">All Accounts</option>
+                        <option value="SBI">SBI</option>
+                        <option value="ICICI">ICICI</option>
+                    </select>
+                    <select id="transaction-filter-category" class="filter-input" title="Filter by category">
+                        <option value="">All Categories</option>
+                        <option value="Biryani">🍛 Biryani</option>
+                        <option value="Fried rice">🍚 Fried rice</option>
+                        <option value="snacks">🍿 Snacks</option>
+                        <option value="liquid">🥤 Liquid</option>
+                        <option value="punugulu">🥟 Punugulu</option>
+                        <option value="chakodi">🍘 Chakodi</option>
+                        <option value="tiffen">🍱 Tiffen</option>
+                        <option value="metro-raidurg-sc">🚇 Metro Raidurg-SC</option>
+                        <option value="metro-sc-raidurg">🚇 Metro SC-Raidurg</option>
+                        <option value="bus-ticket">🚌 Bus ticket</option>
+                        <option value="train-ticket">🚆 Train ticket</option>
+                        <option value="recharges">🔋 Recharges</option>
+                        <option value="pg-rent">🏠 PG Rent</option>
+                        <option value="Other">📌 Other</option>
+                        <option value="Salary">💰 Salary</option>
+                    </select>
+                    <div class="amount-range-filters">
+                        <input type="number" id="amount-min" class="filter-input filter-amount" placeholder="Min ₹" title="Minimum amount filter" min="0" step="0.01">
+                        <span class="range-separator">-</span>
+                        <input type="number" id="amount-max" class="filter-input filter-amount" placeholder="Max ₹" title="Maximum amount filter" min="0" step="0.01">
+                    </div>
+                    <label class="group-toggle">
+                        <input type="checkbox" id="group-by-category" title="Group transactions by category">
+                        <span>🏷️ Group by Category</span>
+                    </label>
+                    <button id="export-btn" class="btn btn-secondary">📥 Export CSV</button>
+                </div>
+            </div>
+            <div class="transactions-container">
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Account</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-list">
+                        <!-- Transactions will be populated here -->
+                    </tbody>
+                </table>
+                <div id="no-transactions-msg" class="empty-state">
+                    <p>No transactions yet. Add your first transaction to get started! 🚀</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add Entry Tab -->
+        <section id="add-entry" class="tab-content">
+            <div class="form-container">
+                <!-- Toggle Buttons -->
+                <div class="entry-toggle">
+                    <button class="toggle-btn active" data-type="income">➕ Add Income</button>
+                    <button class="toggle-btn" data-type="expense">➖ Add Expense</button>
+                </div>
+
+                <!-- Income Form -->
+                <form id="income-form" class="entry-form active-form">
+                    <div class="form-header">
+                        <h3>Add Income</h3>
+                        <span class="current-time" id="income-time">Today at --:-- --</span>
+                    </div>
+                    
+                    <div id="income-tips" class="smart-tips-container"></div>
+                    
+                    <div class="form-group">
+                        <label for="income-date">Date</label>
+                        <input type="date" id="income-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="income-amount">Amount (₹)</label>
+                        <input type="number" id="income-amount" placeholder="Enter amount" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="income-account">Bank Account</label>
+                        <select id="income-account" required>
+                            <option value="">Select Account</option>
+                            <option value="SBI">SBI</option>
+                            <option value="ICICI">ICICI</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="income-category">Income Source</label>
+                        <select id="income-category" required>
+                            <option value="">Select Source</option>
+                            <option value="Salary">💼 Salary</option>
+                            <option value="Bonus">🎁 Bonus</option>
+                            <option value="Freelance">💻 Freelance</option>
+                            <option value="Investment">📈 Investment Returns</option>
+                            <option value="Gift">🎉 Gift</option>
+                            <option value="Other">📌 Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="income-description">Description (Optional)</label>
+                        <input type="text" id="income-description" placeholder="Add notes">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">💾 Add Income</button>
+                </form>
+
+                <!-- Expense Form -->
+                <form id="expense-form" class="entry-form">
+                    <div class="form-header">
+                        <h3>Add Expense</h3>
+                        <span class="current-time" id="expense-time">Today at --:-- --</span>
+                    </div>
+                    
+                    <div id="expense-tips" class="smart-tips-container"></div>
+                    
+                    <div class="form-group">
+                        <label for="expense-date">Date</label>
+                        <input type="date" id="expense-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expense-amount">Amount (₹)</label>
+                        <input type="number" id="expense-amount" placeholder="Enter amount" min="0" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expense-account">Bank Account</label>
+                        <select id="expense-account" required>
+                            <option value="">Select Account</option>
+                            <option value="SBI">SBI</option>
+                            <option value="ICICI">ICICI</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expense-category">Expense Category</label>
+                        <div class="category-with-budget">
+                            <select id="expense-category" required>
+                                <option value="">Select Category</option>
+                                <option value="Biryani">🍛 Biryani</option>
+                                <option value="Fried rice">🍚 Fried rice</option>
+                                <option value="snacks">🍿 Snacks</option>
+                                <option value="liquid">🥤 Liquid</option>
+                                <option value="punugulu">🥟 Punugulu</option>
+                                <option value="chakodi">🍘 Chakodi</option>
+                                <option value="tiffen">🍱 Tiffen</option>
+                                <option value="metro-raidurg-sc">🚇 Metro Raidurg-SC</option>
+                                <option value="metro-sc-raidurg">🚇 Metro SC-Raidurg</option>
+                                <option value="bus-ticket">🚌 Bus ticket</option>
+                                <option value="train-ticket">🚆 Train ticket</option>
+                                <option value="recharges">🔋 Recharges</option>
+                                <option value="pg-rent">🏠 PG Rent</option>
+                                <option value="Other">📌 Other</option>
+                            </select>
+                            <span class="budget-status-badge" id="expense-budget-status"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expense-description">Description (Optional)</label>
+                        <input type="text" id="expense-description" placeholder="Add notes">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">💾 Add Expense</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Monthly Report Tab -->
+        <section id="monthly-report" class="tab-content">
+            <div class="report-header">
+                <h2>📊 Monthly Report</h2>
+                <div class="report-controls">
+                    <input type="month" id="report-month" class="filter-input">
+                    <button id="generate-report-btn" class="btn btn-primary">Generate Report</button>
+                </div>
+            </div>
+
+            <div class="report-container">
+                <!-- Summary Stats -->
+                <div class="report-summary">
+                    <div class="report-stat">
+                        <p class="label">Total Income</p>
+                        <h3 id="report-income">₹ 0.00</h3>
+                    </div>
+                    <div class="report-stat">
+                        <p class="label">Total Expenses</p>
+                        <h3 id="report-expense">₹ 0.00</h3>
+                    </div>
+                    <div class="report-stat">
+                        <p class="label">Net Savings</p>
+                        <h3 id="report-net">₹ 0.00</h3>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>📊 Category Breakdown</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>💹 Income vs Expense</h3>
+                        <canvas id="incomeExpenseChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Year-over-Year Comparison -->
+                <div class="yoy-comparison-section" id="yoy-comparison-section" style="display: none;">
+                    <h3>📈 Year-over-Year Comparison</h3>
+                    <div class="yoy-grid">
+                        <div class="yoy-stat">
+                            <p class="label">Income Comparison</p>
+                            <div class="yoy-values">
+                                <span class="yoy-current">₹ <span id="yoy-income-current">0</span></span>
+                                <span class="yoy-previous">vs ₹ <span id="yoy-income-previous">0</span> last year</span>
+                                <span class="yoy-change" id="yoy-income-change">➜ 0%</span>
+                            </div>
+                        </div>
+                        <div class="yoy-stat">
+                            <p class="label">Expense Comparison</p>
+                            <div class="yoy-values">
+                                <span class="yoy-current">₹ <span id="yoy-expense-current">0</span></span>
+                                <span class="yoy-previous">vs ₹ <span id="yoy-expense-previous">0</span> last year</span>
+                                <span class="yoy-change" id="yoy-expense-change">➜ 0%</span>
+                            </div>
+                        </div>
+                        <div class="yoy-stat">
+                            <p class="label">Savings Comparison</p>
+                            <div class="yoy-values">
+                                <span class="yoy-current">₹ <span id="yoy-savings-current">0</span></span>
+                                <span class="yoy-previous">vs ₹ <span id="yoy-savings-previous">0</span> last year</span>
+                                <span class="yoy-change" id="yoy-savings-change">➜ 0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="highlights-box" id="report-highlights"></div>
+                </div>
+
+                <!-- Detailed Breakdown -->
+                <div class="breakdown-container">
+                    <div class="breakdown-section">
+                        <h3>Income Sources</h3>
+                        <table class="breakdown-table">
+                            <thead>
+                                <tr>
+                                    <th>Source</th>
+                                    <th>Amount</th>
+                                    <th>%</th>
+                                </tr>
+                            </thead>
+                            <tbody id="income-breakdown">
+                                <!-- Will be populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="breakdown-section">
+                        <h3>Expense Categories</h3>
+                        <table class="breakdown-table">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>%</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expense-breakdown">
+                                <!-- Will be populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Account-wise Summary -->
+                <div class="account-summary-section">
+                    <h3>Account-wise Summary</h3>
+                    <table class="breakdown-table">
+                        <thead>
+                            <tr>
+                                <th>Account</th>
+                                <th>Income</th>
+                                <th>Expenses</th>
+                                <th>Net</th>
+                            </tr>
+                        </thead>
+                        <tbody id="account-summary">
+                            <!-- Will be populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings/Backup Section -->
+        <footer class="footer">
+            <div class="footer-content">
+                <button id="clear-data-btn" class="btn btn-danger">🗑️ Clear All Data</button>
+                <button id="backup-data-btn" class="btn btn-secondary">💾 Backup Data</button>
+                <button id="restore-data-btn" class="btn btn-secondary">📂 Restore Data</button>
+                <p class="footer-text">© 2026 Money Tracker Pro. Keep your finances organized! 💪</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Success/Error Notifications -->
+    <div id="notification" class="notification"></div>
+    <input type="file" id="restore-file" accept=".json" style="display: none;">
+
+    <!-- Floating Action Button -->
+    <div class="fab-menu">
+        <button class="fab-main" id="fab-main">
+            <i class="fas fa-plus"></i>
+        </button>
+        <button class="fab-item" id="fab-income" title="Add Income">
+            <i class="fas fa-arrow-down"></i>
+        </button>
+        <button class="fab-item" id="fab-expense" title="Add Expense">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+    </div>
+
+    <!-- Budget Modal -->
+    <div id="budget-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>🎯 Add Budget</h2>
+            <form id="budget-form">
+                <div class="modal-form-group">
+                    <label for="budget-category">Category</label>
+                    <select id="budget-category" required>
+                        <option value="">Select Category</option>
+                        <option value="Biryani">🍛 Biryani</option>
+                        <option value="Fried rice">🍚 Fried rice</option>
+                        <option value="snacks">🍿 Snacks</option>
+                        <option value="liquid">🥤 Liquid</option>
+                        <option value="punugulu">🥟 Punugulu</option>
+                        <option value="chakodi">🍘 Chakodi</option>
+                        <option value="tiffen">🍱 Tiffen</option>
+                        <option value="metro-raidurg-sc">🚇 Metro Raidurg-SC</option>
+                        <option value="metro-sc-raidurg">🚇 Metro SC-Raidurg</option>
+                        <option value="bus-ticket">🚌 Bus ticket</option>
+                        <option value="train-ticket">🚆 Train ticket</option>
+                        <option value="recharges">🔋 Recharges</option>
+                        <option value="pg-rent">🏠 PG Rent</option>
+                        <option value="Other">📌 Other</option>
+                    </select>
+                </div>
+                <div class="modal-form-group">
+                    <label for="budget-amount">Budget Amount (₹)</label>
+                    <input type="number" id="budget-amount" placeholder="Enter amount" min="0" step="100" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="budget-alert">Alert at % of budget</label>
+                    <input type="number" id="budget-alert" placeholder="80" min="0" max="100" value="80">
+                </div>
+                <button type="submit" class="btn btn-primary">Save Budget</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content settings-modal-content">
+            <span class="close">&times;</span>
+            <h2>⚙️ Settings</h2>
+            <div class="settings-option">
+                <label class="toggle-label">
+                    <input type="checkbox" id="theme-toggle-setting">
+                    <span>Dark Mode</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label for="currency-select">Currency</label>
+                <select id="currency-select">
+                    <option value="₹">₹ Indian Rupee (INR)</option>
+                    <option value="$">$ US Dollar (USD)</option>
+                    <option value="€">€ Euro (EUR)</option>
+                    <option value="£">£ British Pound (GBP)</option>
+                </select>
+            </div>
+            <div class="settings-option">
+                <label for="language-select">Language</label>
+                <select id="language-select">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi (हिंदी)</option>
+                    <option value="es">Spanish</option>
+                </select>
+            </div>
+            <div class="settings-option">
+                <label class="toggle-label">
+                    <input type="checkbox" id="notification-toggle" checked>
+                    <span>Budget Alerts</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label class="toggle-label">
+                    <input type="checkbox" id="autosync-toggle" checked>
+                    <span>Auto Sync</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label class="toggle-label">
+                    <input type="checkbox" id="auto-recurring-toggle">
+                    <span>Auto-apply Recurring Transactions</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label class="toggle-label">
+                    <input type="checkbox" id="enable-predictions-toggle">
+                    <span>Enable Spending Predictions</span>
+                </label>
+            </div>
+            <div class="settings-option">
+                <label class="toggle-label">
+                    <input type="checkbox" id="enable-suggestions-toggle">
+                    <span>Enable Smart Category Suggestions</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Asset Modal (Net Worth) -->
+    <div id="asset-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>💎 Add Asset/Liability</h2>
+            <form id="asset-form">
+                <div class="modal-form-group">
+                    <label for="asset-name">Asset/Liability Name</label>
+                    <input type="text" id="asset-name" placeholder="e.g., Savings Account, Mutual Fund, Loan" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="asset-type">Type</label>
+                    <select id="asset-type" required>
+                        <option value="savings">💰 Savings Account</option>
+                        <option value="investment">📈 Investment</option>
+                        <option value="property">🏠 Property</option>
+                        <option value="vehicle">🚗 Vehicle</option>
+                        <option value="loan">📊 Loan</option>
+                        <option value="credit">💳 Credit Card Debt</option>
+                        <option value="other">📌 Other</option>
+                    </select>
+                </div>
+                <div class="modal-form-group">
+                    <label for="asset-value">Current Value (₹)</label>
+                    <input type="number" id="asset-value" placeholder="Enter amount" min="0" step="0.01" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Asset</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Savings Goal Modal -->
+    <div id="goal-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>🎖️ Set Savings Goal</h2>
+            <form id="goal-form">
+                <div class="modal-form-group">
+                    <label for="goal-name">Goal Name</label>
+                    <input type="text" id="goal-name" placeholder="e.g., Emergency Fund, Vacation" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="goal-target">Target Amount (₹)</label>
+                    <input type="number" id="goal-target" placeholder="Enter target amount" min="0" step="0.01" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="goal-deadline">Target Date</label>
+                    <input type="month" id="goal-deadline" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="goal-current">Current Savings (₹)</label>
+                    <input type="number" id="goal-current" placeholder="How much saved so far?" min="0" step="0.01" value="0">
+                </div>
+                <button type="submit" class="btn btn-primary">Create Goal</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
